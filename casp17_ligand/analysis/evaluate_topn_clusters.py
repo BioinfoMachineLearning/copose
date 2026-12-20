@@ -255,6 +255,12 @@ touched. Physically, 150 deg is 40 deg past tetrahedral: beyond any real strain.
 def check_sp3_geometry(sdf_path, max_angle=SP3_MAX_ANGLE_DEG):
     """Reject poses whose sp3 centres have been linearised.
 
+    Accepts an SDF path or an already-parsed RDKit Mol. Both paths do the same thing --
+    read hybridisation off the molecule and measure heavy-atom angles with
+    rdMolTransforms -- so handing in a Mol skips a round-trip through disk without
+    changing the verdict. The Mol must be sanitised: GetHybridization() returns
+    UNSPECIFIED otherwise and every atom would silently be skipped.
+
     Returns (ok, worst_angle_deg). `ok` is False if any heavy-atom angle centred
     on an sp3 atom exceeds `max_angle` (tetrahedral is 109.5 deg).
 
@@ -275,9 +281,13 @@ def check_sp3_geometry(sdf_path, max_angle=SP3_MAX_ANGLE_DEG):
         from rdkit.Chem import rdMolTransforms as _T
     except ImportError:
         return True, None
-    mol = Chem.MolFromMolFile(sdf_path)
+    mol = Chem.MolFromMolFile(sdf_path) if isinstance(sdf_path, str) else sdf_path
     if mol is None or mol.GetNumConformers() == 0:
         return True, None          # unparseable: leave the verdict to PB
+    if any(a.GetAtomicNum() > 1 and
+           a.GetHybridization() == Chem.HybridizationType.UNSPECIFIED
+           for a in mol.GetAtoms()):
+        return True, None          # not sanitised: no hybridisation to judge on
     conf = mol.GetConformer()
     worst = 0.0
     for atom in mol.GetAtoms():

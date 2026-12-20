@@ -108,3 +108,53 @@ nohup.out
 
 # nci_toolkit：常备本地工具，不入库
 /tools/
+
+# CASP17 组织者私下发给受邀讲者的真值结构与闭门会议报告：只用于评估，不得外传，不入库
+/casp17/casp17_answers/
+/casp17/casp17_meeting_ppts/
+
+# 论文未发表手稿与本地参考 PDF：暂不公开入库
+/casp17/paper/
+/papers/
+/.licenses/
+
+# 依赖私下真值、他人目录或内部复盘/审稿闸门的一次性脚本
+casp17/scripts/postmortem_*.py
+casp17/scripts/eval_T_answers.py
+casp17/scripts/eval_release_answers.py
+casp17/scripts/audit_tex_provenance.py
+
+# 与本论文无关的支线实验（PD-L1 课程作业、EMA/PSBench、CASP16-P4、CASP15-FM、ESMFold/ColabFold）
+/ema_regen/
+/data/test_cases/pdl1_binders/
+/data/test_cases/pdl1_binders/**
+/data/test_cases/casp15_fm/
+/data/test_cases/casp15_fm/**
+/data/test_cases/casp16_p4/
+/data/test_cases/casp16_p4/**
+casp17_ligand/analysis/*pdl1*.py
+casp17_ligand/analysis/evaluate_casp16_p4.py
+casp17_ligand/analysis/evaluate_fold_models.py
+casp17_ligand/analysis/rna_inf.py
+casp17_ligand/analysis/summarize_casp16_p4.py
+casp17_ligand/data/casp15_fm_target_preparation.py
+casp17_ligand/data/casp16_p4_input_preparation.py
+casp17_ligand/data/esmfold_input_preparation.py
+casp17_ligand/models/colabfold_inference.py
+casp17_ligand/models/esmfold_inference.py
+casp17_ligand/models/esmfold_runner.py
+configs/data/casp15_fm_target_preparation.yaml
+configs/data/casp16_p4_input_preparation.yaml
+configs/data/esmfold_input_preparation.yaml
+configs/model/*psbench_regen*.yaml
+configs/model/*casp16_p4*.yaml
+configs/model/esmfold_inference.yaml
+scripts/boltz_mc_dropout.py
+scripts/prepare_af3_reuse.py
+scripts/prepare_psbench_*.py
+scripts/run_af3_pdl1_*.sh
+scripts/run_boltz2_*.sh
+scripts/run_colabfold_*.sh
+scripts/run_esmfold_*.sh
+scripts/run_mmvt_*.sh
+scripts/run_psbench_*

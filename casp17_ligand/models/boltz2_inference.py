@@ -9,6 +9,7 @@ import rootutils
 from omegaconf import DictConfig
 
 from casp17_ligand.utils.env_utils import get_method_exec
+from casp17_ligand.utils.target_utils import resolve_target_filter
 
 log = logging.getLogger(__name__)
 
@@ -88,9 +89,9 @@ def main(cfg: DictConfig) -> None:
     log.info(f"Using boltz executable: {boltz_exec}")
 
     # Optional allowlist: only run targets in cfg.targets (comma-separated)
-    targets_allowlist = None
-    if cfg.get("targets"):
-        targets_allowlist = set(cfg.targets.split(","))
+    targets_allowlist = resolve_target_filter(
+        cfg.get("targets"), [f.stem.replace("_input", "") for f in yaml_files]
+    )
 
     for yaml_file in yaml_files:
         target = yaml_file.stem.replace("_input", "")

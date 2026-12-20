@@ -9,6 +9,7 @@ Optional `targets` config list restricts processing to a subset of targets,
 enabling parallel runs on different GPUs.
 """
 
+import json
 import logging
 import os
 import shutil
@@ -20,9 +21,99 @@ import hydra
 import rootutils
 from omegaconf import DictConfig
 
+from casp17_ligand.utils.target_utils import resolve_target_filter
+
 log = logging.getLogger(__name__)
 
 _PROJECT_ROOT = rootutils.setup_root(__file__, indicator=".project-root", pythonpath=True)
+
+
+def _a3m_query_sequence(path: Path) -> str | None:
+    """Return the query sequence from the first A3M record."""
+    try:
+        records: list[str] = []
+        current: list[str] | None = None
+        with path.open() as handle:
+            for raw_line in handle:
+                line = raw_line.strip()
+                if not line:
+                    continue
+                if line.startswith(">"):
+                    if current is not None:
+                        records.append("".join(current))
+                        if records:
+                            break
+                    current = []
+                elif current is not None:
+                    current.append(line)
+            if current is not None and not records:
+                records.append("".join(current))
+        return records[0] if records else None
+    except OSError:
+        return None
+
+
+def _inject_cached_msa(input_json: Path, msa_root: Path) -> int:
+    """Inject cached per-chain MSA/template paths into an input JSON.
+
+    Protenix writes one numeric subdirectory per sorted protein sequence. We
+    match by the A3M query sequence instead of assuming input chain order, so
+    repeated or reordered chains remain safe. The JSON is only patched when
+    every protein chain has a complete paired/unpaired MSA cache.
+    """
+    if not msa_root.is_dir():
+        return 0
+
+    with input_json.open() as handle:
+        data = json.load(handle)
+    tasks = data if isinstance(data, list) else [data]
+    chains = [
+        sequence["proteinChain"]
+        for task in tasks
+        for sequence in task.get("sequences", [])
+        if "proteinChain" in sequence
+    ]
+    if not chains:
+        return 0
+
+    candidates: dict[str, dict[str, Path]] = {}
+    for directory in sorted(msa_root.iterdir(), key=lambda path: path.name):
+        if not directory.is_dir() or not directory.name.isdigit():
+            continue
+        paired = directory / "pairing.a3m"
+        unpaired = directory / "non_pairing.a3m"
+        if not (paired.is_file() and unpaired.is_file()):
+            continue
+        query = _a3m_query_sequence(unpaired) or _a3m_query_sequence(paired)
+        if query:
+            candidate = {
+                "paired": paired,
+                "unpaired": unpaired,
+                "templates": directory / "hmmsearch.a3m",
+            }
+            previous = candidates.get(query)
+            if previous is None or (
+                not previous["templates"].is_file()
+                and candidate["templates"].is_file()
+            ):
+                candidates[query] = candidate
+
+    resolved = []
+    for chain in chains:
+        cached = candidates.get(chain.get("sequence", ""))
+        if cached is None:
+            return 0
+        resolved.append((chain, cached))
+
+    for chain, cached in resolved:
+        chain["pairedMsaPath"] = str(cached["paired"].resolve())
+        chain["unpairedMsaPath"] = str(cached["unpaired"].resolve())
+        if cached["templates"].is_file():
+            chain["templatesPath"] = str(cached["templates"].resolve())
+
+    with input_json.open("w") as handle:
+        json.dump(data, handle, indent=2)
+    return len(resolved)
 
 
 def build_protenix_cmd(cfg: DictConfig, input_path: Path, output_dir: Path, seed: int) -> tuple:
@@ -61,6 +152,10 @@ def build_protenix_cmd(cfg: DictConfig, input_path: Path, output_dir: Path, seed
         cmd.append(f"--step={cfg.step}")
     if cfg.get("n_sample") is not None:
         cmd.append(f"--sample={cfg.n_sample}")
+    if cfg.get("trunk_dropout_scale"):
+        cmd.append(f"--trunk_dropout_scale={cfg.trunk_dropout_scale}")
+    if cfg.get("step_scale_eta") is not None:
+        cmd.append(f"--step_scale_eta={cfg.step_scale_eta}")
     if cfg.get("seqres_database_path"):
         cmd.append(f"--seqres_database_path={cfg.seqres_database_path}")
     return cmd, env
@@ -79,12 +174,11 @@ def main(cfg: DictConfig) -> None:
     output_dir.mkdir(parents=True, exist_ok=True)
 
     all_seeds = [int(s) for s in str(cfg.seeds).split(",")]
-    target_filter = set(cfg.get("targets") or [])
-
     all_jsons = sorted(input_dir.glob("*.json"))
     if not all_jsons:
         log.error(f"No JSON files found in {input_dir}")
         return
+    target_filter = resolve_target_filter(cfg.get("targets"), [jf.stem for jf in all_jsons])
 
     # Build (json_file, seed) work list with seed-level skip
     work_items = []
@@ -124,7 +218,18 @@ def main(cfg: DictConfig) -> None:
         # protenix pred renames input JSONs in-place, always copy to a temp dir
         tmpdir = tempfile.mkdtemp(prefix=f"protenix_{target}_s{seed}_")
         try:
-            shutil.copy2(jf, Path(tmpdir) / jf.name)
+            tmp_input = Path(tmpdir) / jf.name
+            shutil.copy2(jf, tmp_input)
+            if cfg.get("reuse_msa", True):
+                cached_chains = _inject_cached_msa(
+                    tmp_input,
+                    output_dir / target / "msa",
+                )
+                if cached_chains:
+                    log.info(
+                        f"  Reusing cached MSA/template paths for "
+                        f"{target} ({cached_chains} protein chains)"
+                    )
             cmd, env = build_protenix_cmd(cfg, Path(tmpdir), output_dir, seed)
             log.info(f"  CMD: {' '.join(cmd)}")
             result = subprocess.run(cmd, env=env)  # nosec

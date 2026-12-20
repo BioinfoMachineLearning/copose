@@ -8,6 +8,8 @@ import hydra
 import rootutils
 from omegaconf import DictConfig
 
+from casp17_ligand.utils.target_utils import resolve_target_filter
+
 log = logging.getLogger(__name__)
 
 rootutils.setup_root(__file__, indicator=".project-root", pythonpath=True)
@@ -53,6 +55,19 @@ def build_af3_docker_cmd(cfg: DictConfig, json_file: Path, output_dir: Path) -> 
 
     if cfg.get("num_seeds") is not None:
         cmd.append(f"--num_seeds={cfg.num_seeds}")
+    if cfg.get("model_seed") is not None:
+        # Newer AF3 containers take the starting seed explicitly and expand
+        # it with --num_seeds. Older containers can omit this config field.
+        cmd.append(f"--model_seed={cfg.model_seed}")
+    if cfg.get("num_diffusion_samples") is not None:
+        cmd.append(f"--num_diffusion_samples={cfg.num_diffusion_samples}")
+    if cfg.get("num_recycles") is not None:
+        cmd.append(f"--num_recycles={cfg.num_recycles}")
+    if cfg.get("force_output_dir", False):
+        # The mounted output directory also contains the persistent JAX cache;
+        # without this flag AF3 silently redirects each job to a container-only
+        # timestamped directory once the cache makes the mount non-empty.
+        cmd.append("--force_output_dir")
 
     if not cfg.run_data_pipeline:
         cmd.append("--norun_data_pipeline")
@@ -77,14 +92,38 @@ def main(cfg: DictConfig) -> None:
 
     log.info(f"Running AlphaFold3 on {len(json_files)} targets → {output_dir}")
 
+    target_filter = resolve_target_filter(cfg.get("targets"), [jf.stem for jf in json_files])
+
     for json_file in json_files:
         target = json_file.stem
-        pred_dir = output_dir / target.lower()
-        if not cfg.override and pred_dir.exists():
-            log.info(f"  Skipping {target} (already exists, use override=true to rerun)")
+        if target_filter and target not in target_filter:
             continue
+        # AF3 writes seed/sample directories directly under its output path.
+        # Give every target its own mounted subdirectory so later targets do
+        # not overwrite the same seed-* paths.
+        target_output_dir = output_dir / target.lower()
+        target_output_dir.mkdir(parents=True, exist_ok=True)
+        pred_dir = target_output_dir
+        if not cfg.override and pred_dir.exists():
+            existing_cifs = list(target_output_dir.glob("seed-*_sample-*/*.cif"))
+            pass_complete = bool(existing_cifs)
+            # A target is complete only when this pass's seed range is present.
+            # The PSBench launcher runs multiple recycle passes into the same
+            # target directory with distinct starting seeds.
+            if cfg.get("model_seed") is not None and cfg.get("num_seeds") is not None:
+                first_seed = int(cfg.model_seed)
+                n_seeds = int(cfg.num_seeds)
+                n_samples = int(cfg.get("num_diffusion_samples", 5))
+                pass_complete = all(
+                    any((target_output_dir / f"seed-{seed}_sample-{sample}").glob("*.cif"))
+                    for seed in range(first_seed, first_seed + n_seeds)
+                    for sample in range(n_samples)
+                )
+            if pass_complete:
+                log.info(f"  Skipping {target} (already exists, use override=true to rerun)")
+                continue
 
-        cmd = build_af3_docker_cmd(cfg, json_file, output_dir)
+        cmd = build_af3_docker_cmd(cfg, json_file, target_output_dir)
         log.info(f"  [{target}] Running AF3...")
         log.info(f"  CMD: {' '.join(cmd)}")
         result = subprocess.run(cmd)  # nosec
