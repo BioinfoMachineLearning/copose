@@ -113,8 +113,9 @@ nohup.out
 /casp17/casp17_answers/
 /casp17/casp17_meeting_ppts/
 
-# 论文未发表手稿与本地参考 PDF：暂不公开入库
+# 论文未发表手稿、Zenodo 本地打包目录与参考 PDF：不入 Git
 /casp17/paper/
+/zenodo_release/
 /papers/
 /.licenses/
 
