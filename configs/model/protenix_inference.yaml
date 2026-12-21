@@ -12,7 +12,7 @@ gpu_device: 2                   # V100 32GB
 # Defaults to ~ if null; set to a persistent dir to avoid re-downloading
 protenix_root_dir: weights/protenix
 # Template search database (pdb_seqres FASTA, only needed for protenix mt/prep)
-seqres_database_path: ${oc.env:AF3_DB_DIR,/bmlfast/databases}/pdb_seqres_2022_09_28.fasta
+seqres_database_path: ${oc.env:AF3_DB_DIR,/path/to/af3_databases}/pdb_seqres_2022_09_28.fasta
 # Pre-computed MSA directory (pairing.a3m, non_pairing.a3m, hmmsearch.a3m)
 msa_dir: null
 

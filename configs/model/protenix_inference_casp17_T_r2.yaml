@@ -11,7 +11,7 @@ env_name: protenix
 gpu_device: 1
 
 protenix_root_dir: weights/protenix
-seqres_database_path: ${oc.env:AF3_DB_DIR,/bmlfast/databases}/pdb_seqres_2022_09_28.fasta
+seqres_database_path: ${oc.env:AF3_DB_DIR,/path/to/af3_databases}/pdb_seqres_2022_09_28.fasta
 msa_dir: null
 
 model_name: protenix_base_default_v1.0.0

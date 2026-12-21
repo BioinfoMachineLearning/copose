@@ -144,19 +144,35 @@ casp17/scripts/audit_tex_provenance.py
 /data/test_cases/casp17_T/ensemble_inputs_T*.csv
 /casp17/stage2/
 
-# R2386 水分子/溶剂一次性比赛脚本与配置、及其他未进论文的内部探索脚本
+# R2386 水分子/溶剂一次性比赛脚本与配置、及其他未进论文或依赖本地数据的分析脚本
+casp17/scripts/__init__.py
+casp17/scripts/_resolve_r1r2_dirs.py
 casp17/scripts/R2386_*.py
 casp17/scripts/*R2386*
 casp17/scripts/casp_identity.py
-casp17/scripts/pocket_site_check.py
+casp17/scripts/arm_d_multicom_baseline.py
+casp17/scripts/audit_casp16_rmsd_atomorder.py
+casp17/scripts/casp15_r1r2_table1_baselines.py
+casp17/scripts/casp16_iptm_within_method.py
 casp17/scripts/consensus_knn_scan.py
-casp17/scripts/rnp_fill_validate.py
-casp17/scripts/rnp_pocket_plddt.py
-casp17/scripts/rnp_rmsd_crosscheck.py
-casp17/scripts/rnp_audit_compare.py
-casp17/scripts/rnp_pipeline_compare.py
-casp17/scripts/rnp_final_compare.py
+casp17/scripts/consensus_vs_truth_rho.py
+casp17/scripts/dominant_cluster_diag.py
+casp17/scripts/eval_T_all_groups.py
+casp17/scripts/make_paper_figures.py
+casp17/scripts/method_error_correlation.py
+casp17/scripts/pocket_site_check.py
+casp17/scripts/pool_vs_selection.py
+casp17/scripts/pooled_confidence_baseline.py
+casp17/scripts/prefilter_ablation_and_ci.py
+casp17/scripts/rank_release_groups.py
+casp17/scripts/rep_strategy_ablation.py
+casp17/scripts/retro_*
+casp17/scripts/rna_rmsd_vs_sucos.py
+casp17/scripts/rnp_*
+casp17/scripts/selector_vs_selfconf.py
+casp17/scripts/threshold_policy_scan.py
 casp17_ligand/analysis/select_two_slate.py
+casp17_ligand/utils/minimal_relax.py
 casp17_ligand/utils/select_relax_walk.py
 configs/model/*R2386*.yaml
 casp17_ligand/analysis/*pdl1*.py

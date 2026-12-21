@@ -3,8 +3,8 @@ from setuptools import find_packages, setup
 # Not listed, on purpose:
 #   pymol           conda-forge only (pymol-open-source); no working pip build
 #   openmm, openff, openmmforcefields, pdbfixer
-#                   used by utils/relax_pose.py and utils/minimal_relax.py, which
-#                   run in a separate PoseBench environment, not this one
+#                   used by utils/relax_pose.py, which runs in a separate
+#                   PoseBench environment, not this one
 #   torch, lightning, rtmscore, rf3
 #                   optional re-ranking backends, imported inside the functions
 #                   that need them
@@ -33,4 +33,7 @@ setup(
         "gemmi",
         "posebusters",
     ],
+    extras_require={
+        "dev": ["pytest"],
+    },
 )

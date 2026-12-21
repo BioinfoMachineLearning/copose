@@ -26,7 +26,7 @@ gpu_device: 1
 
 protenix_root_dir: weights/protenix
 # Template search database (used by Protenix internal hmmsearch for proteins)
-seqres_database_path: ${oc.env:AF3_DB_DIR,/bmlfast/databases}/pdb_seqres_2022_09_28.fasta
+seqres_database_path: ${oc.env:AF3_DB_DIR,/path/to/af3_databases}/pdb_seqres_2022_09_28.fasta
 # Pre-computed MSA dir (null = let Protenix run its own protein search)
 msa_dir: null
 
