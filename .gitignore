@@ -126,12 +126,39 @@ casp17/scripts/audit_tex_provenance.py
 
 # 与本论文无关的支线实验（PD-L1 课程作业、EMA/PSBench、CASP16-P4、CASP15-FM、ESMFold/ColabFold）
 /ema_regen/
+/data/test_cases/casp15_homework/**
 /data/test_cases/pdl1_binders/
 /data/test_cases/pdl1_binders/**
 /data/test_cases/casp15_fm/
 /data/test_cases/casp15_fm/**
 /data/test_cases/casp16_p4/
 /data/test_cases/casp16_p4/**
+/data/test_cases/casp15/ensemble_inputs.csv
+/data/test_cases/casp17_L/
+/data/test_cases/casp17_L/**
+/data/test_cases/casp17_L_s2/ensemble_inputs_smoke3.csv
+/data/test_cases/casp17_M/ensemble_inputs_M2415.csv
+/data/test_cases/casp17_M/protenix_inputs/M2415.pre_msa_prefetch.json
+/data/test_cases/casp17_R/README.md
+/data/test_cases/casp17_R/ensemble_inputs_R*.csv
+/data/test_cases/casp17_T/ensemble_inputs_T*.csv
+/casp17/stage2/
+
+# R2386 水分子/溶剂一次性比赛脚本与配置、及其他未进论文的内部探索脚本
+casp17/scripts/R2386_*.py
+casp17/scripts/*R2386*
+casp17/scripts/casp_identity.py
+casp17/scripts/pocket_site_check.py
+casp17/scripts/consensus_knn_scan.py
+casp17/scripts/rnp_fill_validate.py
+casp17/scripts/rnp_pocket_plddt.py
+casp17/scripts/rnp_rmsd_crosscheck.py
+casp17/scripts/rnp_audit_compare.py
+casp17/scripts/rnp_pipeline_compare.py
+casp17/scripts/rnp_final_compare.py
+casp17_ligand/analysis/select_two_slate.py
+casp17_ligand/utils/select_relax_walk.py
+configs/model/*R2386*.yaml
 casp17_ligand/analysis/*pdl1*.py
 casp17_ligand/analysis/evaluate_casp16_p4.py
 casp17_ligand/analysis/evaluate_fold_models.py

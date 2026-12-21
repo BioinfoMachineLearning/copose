@@ -32,8 +32,8 @@ set -euo pipefail
 # AF3 databases + weights. `docker run -v` does NOT fail on a missing host path:
 # it creates it as root and mounts it empty, so AF3 dies much later with an
 # error that points nowhere near the real cause. Resolve and check up front.
-AF3_DB_DIR="${AF3_DB_DIR:-/bmlfast/databases}"
-AF3_WEIGHTS_DIR="${AF3_WEIGHTS_DIR:-/bml/Lyuwei/Alphafold3_weights}"
+AF3_DB_DIR="${AF3_DB_DIR:-/path/to/alphafold3_databases}"
+AF3_WEIGHTS_DIR="${AF3_WEIGHTS_DIR:-weights/alphafold3}"
 for _d in "$AF3_DB_DIR" "$AF3_WEIGHTS_DIR"; do
   [ -d "$_d" ] && [ -n "$(ls -A "$_d" 2>/dev/null)" ] || {
     echo "[ERR] not a non-empty directory: $_d" >&2

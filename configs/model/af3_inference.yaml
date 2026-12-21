@@ -5,8 +5,8 @@ input_dir: data/test_cases/${dataset}/af3_inputs
 output_dir: outputs/alphafold3/${dataset}
 
 # Model weights and databases (absolute paths, read-only)
-model_dir: ${oc.env:AF3_WEIGHTS_DIR,/bml/Lyuwei/Alphafold3_weights}
-db_dir: ${oc.env:AF3_DB_DIR,/bmlfast/databases}
+model_dir: ${oc.env:AF3_WEIGHTS_DIR,weights/alphafold3}
+db_dir: ${oc.env:AF3_DB_DIR,/path/to/alphafold3_databases}
 # Docker settings
 docker_image: ${oc.env:AF3_IMAGE,alphafold3-3.0.3_casp17}   # override with AF3_IMAGE
 gpu_device: 0
