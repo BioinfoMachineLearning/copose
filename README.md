@@ -1,12 +1,12 @@
-# MULTICOM_Ligand (CASP17)
+# CoPose
 
 **Multi-predictor structural consensus with PIoU-SuCOS and adaptive clustering for protein–ligand pose selection**
 
-`MULTICOM_Ligand` is a **training-free, model-agnostic pose-selection framework** for biomolecular–ligand co-folding. Instead of trusting any single co-folding model's self-reported confidence score, it pools candidate complexes from independent predictors (**AlphaFold3**, **Boltz-2**, **Protenix-v1**, and **SeedFold**), filters physically defective geometries, scores pairwise pose agreement with **PIoU-SuCOS** (pocket residue overlap $\times$ ligand 3D shape/pharmacophore overlap), and selects **PoseBusters-validated** representatives from the five largest **adaptive Butina clusters**.
+`CoPose` is a **training-free, model-agnostic pose-selection framework** for biomolecular–ligand co-folding. Instead of trusting any single co-folding model's self-reported confidence score, it pools candidate complexes from independent predictors (**AlphaFold3**, **Boltz-2**, **Protenix-v1**, and **SeedFold**), filters physically defective geometries, scores pairwise pose agreement with **PIoU-SuCOS** (pocket residue overlap $\times$ ligand 3D shape/pharmacophore overlap), and selects **PoseBusters-validated** representatives from the five largest **adaptive Butina clusters**.
 
 ---
 
-## Key Results: CASP17 Blind Assessment & Benchmarks
+## Key Results of CoPose (under predictor name MULTICOM_ligand) in CASP17 Blind Benchmark and Assessment
 
 > **Quick metric guide**
 > - **lDDT-PLI** (0–1, higher is better): local distance difference test for protein–ligand interfaces (official CASP accuracy metric).
